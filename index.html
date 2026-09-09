@@ -224,6 +224,25 @@
     50% { transform: scale(1.1); }
     100% { transform: scale(1); }
 }
+/* Compteur "jours d'amour" (affiche une fois le mariage passe) */
+#countdown.love-mode {
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+.love-phrase {
+    font-family: 'Pinyon Script', cursive;
+    font-size: 2.6em;
+    line-height: 1.2;
+    color: white;
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+}
+.love-boxes {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
 /* =========================
    RESPONSIVE MOBILE
    ========================= */
@@ -259,6 +278,12 @@
     }
 	.count-box small {
         font-size: 0.5em; /* Réduit la taille de la police des labels */
+    }
+	.love-phrase {
+        font-size: 1.7em;
+    }
+	.love-boxes {
+        gap: 10px;
     }
 	.locations-container {
         flex-direction: column; /* Affiche les localisations l'une sous l'autre sur mobile */
@@ -631,12 +656,16 @@ section h3 {
         function updateCountdown() {
             const now = new Date().getTime();
             const distance = weddingDate - now;
-			
+
+            // Le mariage est passe : on compte les jours d'amour
             if (distance < 0) {
-               countdown.innerHTML = "💖 C'est le grand jour ! 💖";
-               countdown.classList.add("countdown-finished");
-           return;
+                updateLoveCounter(-distance);
+                return;
             }
+
+            countdown.classList.remove("love-mode");
+            countdown.classList.remove("countdown-finished");
+
             const days = Math.floor(distance / (1000 * 60 * 60 * 24));
             const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
             const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
@@ -650,6 +679,32 @@ section h3 {
             `;
         }
 
+        function updateLoveCounter(elapsed) {
+            const days = Math.floor(elapsed / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((elapsed % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((elapsed % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((elapsed % (1000 * 60)) / 1000);
+
+            // Pendant les premieres 24h, on reste sur "c'est le grand jour"
+            if (days === 0) {
+                countdown.classList.remove("love-mode");
+                countdown.classList.add("countdown-finished");
+                countdown.innerHTML = "💖 C'est le grand jour ! 💖";
+                return;
+            }
+
+            countdown.classList.remove("countdown-finished");
+            countdown.classList.add("love-mode");
+            countdown.innerHTML = `
+                <div class="love-phrase">💕 ${days} jour${days > 1 ? "s" : ""} d'amour 💕</div>
+                <div class="love-boxes">
+                    <div class="count-box"><span>${hours}</span><small>Heures</small></div>
+                    <div class="count-box"><span>${minutes}</span><small>Minutes</small></div>
+                    <div class="count-box"><span>${seconds}</span><small>Secondes</small></div>
+                </div>
+            `;
+        }
+
         updateCountdown();
         setInterval(updateCountdown, 1000);
     });
@@ -659,7 +714,7 @@ section h3 {
     <!-- HEADER + Compte à rebours -->
     <header>
         <h1>Marine & Antoine</h1>
-        <p>Nous nous marions le <span class="mobile-break"><br></span><strong>05 Septembre 2026</strong></p>
+        <p>Nous nous sommes mariés le <span class="mobile-break"><br></span><strong>05 Septembre 2026</strong></p>
         <div id="countdown"></div>
     </header>
 
