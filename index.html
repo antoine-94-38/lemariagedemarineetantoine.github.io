@@ -449,7 +449,7 @@
                 <p><strong>Petite énigme</strong> 🕵️ Le mot de passe, c'est, collés les uns aux autres et en majuscules :</p>
                 <ol>
                     <li>ce que le marié a aimé prendre pendant son discours,</li>
-                    <li>l'année de naissance de la mariée,</li>
+                    <li>l'année de naissance de la mariée (AAAA),</li>
                     <li>la ville de la cérémonie civile.</li>
                 </ol>
             </div>
@@ -570,10 +570,10 @@ Des bisous et de l’amour 💖💖💖💖</p>
     <script>
     (function () {
         const CHIFFRE = {
-            salt: "k1tBZ8o1p436snxADcaV6w==",
-            iv:   "DJqUORKt3muRtjgFB0c9CA==",
-            ct:   "tsbu1OcXNyRzCLoZOtoyirxXSrE+IoE45K3iXajITiEYmoC4x38G2OGlF7eeXrO315MqTdu4pzi19PEojeeB0Yyl9OCPJKxlVAcQchen1YRtpxbMnxM5KowDKuzR5io2",
-            iterations: 600000
+            salt: "V3YNgtFfUIVyNhYXzXtngw==",
+            iv:   "7M7w2Qgm8QyQ/jfuhLPpCw==",
+            ct:   "1Y/1Rq6RoqLFf335H8qTMPz2tQWbbBlt8PMKU+Z8qf3azSW6TMhR6rgbUsUEy4iGyITZVPY9xNrWLEdXb2pzaw3CXE/r9vJ/YY5g3P2tRG2i3lRb2PuRcTJErvNw7yTQ",
+            iterations: 300000
         };
         const PREFIXE = "https://drive.google.com/";
         const CLE_MEMOIRE = "photos-mariage-lien";
@@ -592,9 +592,54 @@ Des bisous et de l’amour 💖💖💖💖</p>
             bloc.hidden = false;
         }
 
-        async function dechiffrer(motDePasse) {
-            // Majuscules et espaces ignorés, pour pardonner les fautes de frappe
-            const mdp = motDePasse.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '').toUpperCase();
+        // Petits mots qu'on retire au début de chaque morceau (« son temps », « le temps », « à Villedaigne »…)
+        const MOTS_AVANT = ['TOUT', 'SON', 'SES', 'MON', 'LES', 'LE', 'LA', 'DU', 'DE', 'UN'];
+        const MOTS_APRES = ['DE', 'LA', 'LE', 'A'];
+
+        function sansPetitsMots(mot, liste) {
+            const variantes = [mot];
+            let s = mot, change = true;
+            while (change) {
+                change = false;
+                for (const p of liste) {
+                    if (s.startsWith(p) && s.length > p.length + 2) {
+                        s = s.slice(p.length);
+                        variantes.push(s);
+                        change = true;
+                        break;
+                    }
+                }
+            }
+            return variantes;
+        }
+
+        // Fabrique les variantes à essayer à partir de la saisie, sans connaître la réponse :
+        // majuscules, accents, espaces et ponctuation ignorés, petits mots retirés autour de l'année
+        function variantes(saisie) {
+            const t = saisie.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase()
+                            .replace(/[^A-Z0-9]+/g, ' ').trim();
+            const compact = t.replace(/ /g, '');
+            const liste = [compact];
+            const m = t.match(/^(.*?)\s*(\d{4})\s*(.*)$/);
+            if (m) {
+                const avant = m[1].trim().split(' ').filter(Boolean);
+                const apres = m[3].trim().split(' ').filter(Boolean);
+                const choixAvant = new Set(), choixApres = new Set();
+                [avant.join(''), avant[avant.length - 1] || ''].forEach(w => sansPetitsMots(w, MOTS_AVANT).forEach(v => choixAvant.add(v)));
+                [apres.join(''), apres[0] || ''].forEach(w => sansPetitsMots(w, MOTS_APRES).forEach(v => choixApres.add(v)));
+                for (const a of choixAvant) for (const b of choixApres) liste.push(a + m[2] + b);
+            }
+            return [...new Set(liste)].filter(Boolean).slice(0, 8);
+        }
+
+        async function dechiffrer(saisie) {
+            for (const mdp of variantes(saisie)) {
+                try { return await essayer(mdp); } catch (e) { /* variante suivante */ }
+            }
+            throw new Error('mot de passe incorrect');
+        }
+
+        async function essayer(mdp) {
             const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(mdp), 'PBKDF2', false, ['deriveKey']);
             const cle = await crypto.subtle.deriveKey(
                 { name: 'PBKDF2', salt: b64(CHIFFRE.salt), iterations: CHIFFRE.iterations, hash: 'SHA-256' },
