@@ -186,10 +186,31 @@
         .enigme p { margin: 0 0 6px; }
         .enigme ol { margin: 0; padding-left: 22px; }
         .enigme li { padding: 2px 0; }
-        .verrou input {
+        .champ-mdp {
+            position: relative;
             flex: 1;
             min-width: 200px;
-            padding: 12px 18px;
+            display: flex;
+        }
+        .oeil {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            padding: 6px;
+            cursor: pointer;
+            color: #8aa394;
+            display: flex;
+            border-radius: 50%;
+        }
+        .oeil:hover, .oeil[aria-pressed="true"] { color: #487253; }
+        .verrou input {
+            flex: 1;
+            width: 100%;
+            min-width: 0;
+            padding: 12px 46px 12px 18px;
             border: 1px solid #c9d6cc;
             border-radius: 30px;
             font-family: 'Alice', serif;
@@ -454,7 +475,13 @@
                 </ol>
             </div>
             <div class="verrou-ligne">
-                <input type="password" id="mdp-photos" name="password" placeholder="Mot de passe" autocomplete="current-password" required>
+                <div class="champ-mdp">
+                    <input type="password" id="mdp-photos" name="password" placeholder="Mot de passe" autocomplete="current-password" required>
+                    <button type="button" id="oeil-mdp" class="oeil" aria-label="Afficher le mot de passe" aria-pressed="false" title="Afficher le mot de passe">
+                        <svg class="oeil-ouvert" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg class="oeil-ferme" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>
+                    </button>
+                </div>
                 <button type="submit" class="btn">Déverrouiller</button>
             </div>
             <p id="verrou-message" class="verrou-message" aria-live="polite"></p>
@@ -585,6 +612,19 @@ Des bisous et de l’amour 💖💖💖💖</p>
         const lien    = document.getElementById('lien-photos');
 
         const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+        // Petit œil : afficher / masquer le mot de passe
+        const oeil = document.getElementById('oeil-mdp');
+        oeil.addEventListener('click', () => {
+            const visible = champ.type === 'password';
+            champ.type = visible ? 'text' : 'password';
+            oeil.setAttribute('aria-pressed', visible);
+            oeil.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+            oeil.title = oeil.getAttribute('aria-label');
+            oeil.querySelector('.oeil-ouvert').hidden = visible;
+            oeil.querySelector('.oeil-ferme').hidden = !visible;
+            champ.focus();
+        });
 
         function afficher(url) {
             lien.href = url;
