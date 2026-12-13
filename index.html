@@ -489,11 +489,12 @@
         <div id="photos-deverrouillees" hidden>
             <p>🔓 Bravo, vous avez trouvé !</p>
             <div class="boutons-galerie">
-                <a id="lien-photos" href="#" class="btn" target="_blank" rel="noopener">
-                    Télécharger les photos
-                </a>
+                <a class="btn lien-photos" data-partie="1" href="#">Partie 1</a>
+                <a class="btn lien-photos" data-partie="2" href="#">Partie 2</a>
+                <a class="btn lien-photos" data-partie="3" href="#">Partie 3</a>
+                <a class="btn lien-photos" data-partie="4" href="#">Partie 4</a>
             </div>
-            <p class="note-telechargement">Le téléchargement est un fichier zip de 10,7 Go : de préférence depuis un ordinateur, avec une bonne connexion.</p>
+            <p class="note-telechargement">Les 1 095 photos sont réparties en 4 fichiers zip d'environ 2,7 Go chacun, dans l'ordre de la journée. Téléchargez-les de préférence depuis un ordinateur, avec une bonne connexion.</p>
         </div>
 
         <h3 class="titre-vos-photos">Et vos photos à vous ?</h3>
@@ -597,19 +598,19 @@ Des bisous et de l’amour 💖💖💖💖</p>
     <script>
     (function () {
         const CHIFFRE = {
-            salt: "V3YNgtFfUIVyNhYXzXtngw==",
-            iv:   "7M7w2Qgm8QyQ/jfuhLPpCw==",
-            ct:   "1Y/1Rq6RoqLFf335H8qTMPz2tQWbbBlt8PMKU+Z8qf3azSW6TMhR6rgbUsUEy4iGyITZVPY9xNrWLEdXb2pzaw3CXE/r9vJ/YY5g3P2tRG2i3lRb2PuRcTJErvNw7yTQ",
+            salt: "5xQP7TnuqeRTNJbplrR96g==",
+            iv:   "LIw0ibhB+cxhM+h+rTqjkg==",
+            ct:   "ommU/XVCRnF3hr/Rlik/y4GNjV/Pip86K9lIZ6gxKbkdLo027woHl1NXUaNsPCtJsZs9Kqre8yengg11VTFzitx4T2eLvwTJlPh5Z82H0fH2X7XRLZIcZmz4zi5BaDtC+47G2Gv19FehtxpLITE+lQ==",
             iterations: 300000
         };
-        const PREFIXE = "https://drive.google.com/";
+        const PREFIXE = "https://photos-mariage.antoin-berger.workers.dev/";
         const CLE_MEMOIRE = "photos-mariage-lien";
 
         const form    = document.getElementById('verrou-photos');
         const champ   = document.getElementById('mdp-photos');
         const message = document.getElementById('verrou-message');
         const bloc    = document.getElementById('photos-deverrouillees');
-        const lien    = document.getElementById('lien-photos');
+        const liens   = document.querySelectorAll('.lien-photos');
 
         const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
@@ -627,7 +628,7 @@ Des bisous et de l’amour 💖💖💖💖</p>
         });
 
         function afficher(url) {
-            lien.href = url;
+            liens.forEach(a => { a.href = url.replace('{n}', a.dataset.partie); });
             form.hidden = true;
             bloc.hidden = false;
         }
