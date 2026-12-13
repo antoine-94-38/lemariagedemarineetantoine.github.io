@@ -495,6 +495,11 @@
                 <a class="btn lien-photos" data-partie="4" href="#">Partie 4</a>
             </div>
             <p class="note-telechargement">Les 1 095 photos sont réparties en 4 fichiers zip d'environ 2,7 Go chacun, dans l'ordre de la journée. Téléchargez-les de préférence depuis un ordinateur, avec une bonne connexion.</p>
+            <p>🎬 Et la vidéo du mariage :</p>
+            <div class="boutons-galerie">
+                <a id="lien-video" class="btn btn-secondaire" href="#">Télécharger la vidéo</a>
+            </div>
+            <p class="note-telechargement">Un fichier zip de 1,8 Go contenant la vidéo (format .m4v, lisible avec VLC ou le lecteur vidéo de votre ordinateur).</p>
         </div>
 
         <h3 class="titre-vos-photos">Et vos photos à vous ?</h3>
@@ -629,6 +634,7 @@ Des bisous et de l’amour 💖💖💖💖</p>
 
         function afficher(url) {
             liens.forEach(a => { a.href = url.replace('{n}', a.dataset.partie); });
+            document.getElementById('lien-video').href = url.replace('partie-{n}-sur-4', 'video');
             form.hidden = true;
             bloc.hidden = false;
         }
